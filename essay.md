@@ -57,7 +57,6 @@ This map is able to give a satellite's eye view of the decade leading to and dec
 [^20]: Former Landowners of Camp Lejeune. n.d. "Former Landowners of Camp Lejeune." SmugMug. Accessed December 2, 2026. https://marinebasehomes.smugmug.com.
 [^21]: Johansson, Emma. 2026. "Exploring Jacksonville NC: Your 2025 Local Guide to History, Economy, and Community - the Latest News." The Latest News, December 2. https://thelatestnews.me/exploring-jacksonville-nc-your-2025-local-guide-to-history-economy-and-community.
 [^22]: *In Perfect Harmony: Camp Lejeune*. 2013. Episode 4.
-```[cite: 34, 35, 36, 37, 38, 39]
 
 ## Image
 
