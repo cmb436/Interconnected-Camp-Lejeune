@@ -18,7 +18,3 @@ style="border:1px solid #ccc; border-radius:8px;"></iframe>
 ![A sign briefly introducing the military base.](images/CLsign.jpg)
 
 ![A postcard from 1944 capturing a headquarters building.](images/CLpostcard.jpeg)
-
-![A map of Onslow County in 1911 prior to the government claimed land via eminent domain for the construction of Camp Lejeune.](images/NConslowcounty1911.jpg)
-
-![A young boy with a gill net, fishing in the New River basin.](images/SneadsFerryboy.jpg)
