@@ -6,9 +6,9 @@ layout: default
 
 [Read the essay](essay.html)
 
-# Camp Lejeune, Interconnected
+# Perfect Harmony, Imperfect History
 
-A spatial history of Camp Lejeune and how it's history disrupted the fabric of Onslow County and the New River basin.
+How a Marine Corps installation on the eastern seaboard rearranged North Carolina’s New River basin and turned the regional industry on its head.
 
 ## The Map
 
