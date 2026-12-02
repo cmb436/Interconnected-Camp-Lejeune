@@ -15,6 +15,4 @@ How a Marine Corps installation on the eastern seaboard rearranged North Carolin
 <iframe src="map/" width="100%" height="520"
 style="border:1px solid #ccc; border-radius:8px;"></iframe>
 
-![A sign briefly introducing the military base.](images/CLsign.jpg)
-
 ![A postcard from 1944 capturing a headquarters building.](images/CLpostcard.jpeg)
