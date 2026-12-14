@@ -2,11 +2,11 @@
   timeslider.js: adds a time slider to any Leaflet map made with GeoJSON data.
 
   How to use it:
-  1. Put this file in the same folder as your index.html (the map folder).
-  2. In index.html, add this line directly UNDER the line that loads Leaflet,
+1. Put this file in the same folder as your index.html (the map folder).
+2. In index.html, add this line directly UNDER the line that loads Leaflet,
      and ABOVE your own script:
         <script src="timeslider.js"></script>
-  3. In your data, give each place a Date (a year, like 1880 or 1880s).
+3. In your data, give each place a Date (a year, like 1880 or 1880s).
      Optional: add an End column with the year the place stopped existing.
 
   Places with no Date stay on the map all the time.
@@ -15,6 +15,8 @@
   if (!window.L || !L.Map || !L.Map.addInitHook) { return; }
   if (window.__timesliderLoaded) { return; }   // if the line was added twice, only use it once
   window.__timesliderLoaded = true;
+
+  var FLOOR_YEAR = 1915; // Earliest year shown on the slider; pre-1915 features start already visible
 
   function yearOf(v) {
     var m = String(v === null || v === undefined ? "" : v).match(/(1[6-9]\d\d|20\d\d)/);
@@ -40,7 +42,9 @@
       var years = [];
       items.forEach(function (it) { if (it.start) { years.push(it.start); } if (it.end) { years.push(it.end); } });
       if (!years.length) { return; }
-      var min = Math.min.apply(null, years), max = Math.max.apply(null, years);
+      var rawMin = Math.min.apply(null, years), max = Math.max.apply(null, years);
+      var min = Math.max(FLOOR_YEAR, rawMin);
+      if (max < min) { max = min; }
 
       if (!ui) {
         ui = document.createElement("div");
@@ -63,14 +67,14 @@
       var range = ui.querySelector("#ts-range");
       range.min = min; range.max = max; range.step = 1;
       if (!range.value || +range.value < min || +range.value > max) { range.value = max; }
-      ui.querySelector("#ts-min").textContent = min;
+      ui.querySelector("#ts-min").textContent = rawMin < FLOOR_YEAR ? "Pre-" + min : min;
       ui.querySelector("#ts-max").textContent = max;
       apply();
     }
 
     function apply() {
       var showAll = ui.querySelector("#ts-all").checked, y = parseInt(ui.querySelector("#ts-range").value, 10);
-      ui.querySelector("#ts-year").textContent = showAll ? "All" : y;
+      ui.querySelector("#ts-year").textContent = showAll ? "All" : (y === FLOOR_YEAR ? "≤" + y : y);
       items.forEach(function (it) {
         var visible = showAll || ((!it.start || it.start <= y) && (!it.end || y <= it.end));
         if (visible && !map.hasLayer(it.layer)) { map.addLayer(it.layer); }
