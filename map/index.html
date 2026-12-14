@@ -4,10 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- ===================================================================== -->
-  <!--  EDIT ZONE: your project title. Change ONLY the text between the tags. -->
-  <!--  Change it in BOTH places below (the <title> and the <h1>).           -->
-  <!-- ===================================================================== -->
   <title>Perfect Harmony, Imperfect History: The Establishment of Marine Corps Base Camp Lejeune</title>
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -23,7 +19,8 @@
     .legend .within{ background:#ff6b4a; box-shadow:0 0 8px #ff6b4a; }
     .legend .connected{ background:#4ad8ff; box-shadow:0 0 8px #4ad8ff; }
     .legend .flow{ width:20px; height:0; border-top:2px solid #ffd36b; margin-right:7px; box-shadow:0 0 6px #ffd36b; }
-    .legend .poly{ width:12px; height:12px; background:rgba(120,160,255,0.25); border:1px solid #7aa0ff; margin-right:9px; }
+    .legend .route{ width:20px; height:0; border-top:2px dashed #d982b5; margin-right:7px; }
+    .legend .poly{ width:12px; height:12px; background:rgba(107,142,35,0.28); border:1px solid #8fb339; margin-right:9px; }
     .leaflet-popup-content-wrapper{ background:#121831; color:#eaf0ff; border-radius:8px; box-shadow:0 6px 30px rgba(0,0,0,0.7); }
     .leaflet-popup-tip{ background:#121831; }
     .leaflet-popup-content{ margin:0; }
@@ -31,7 +28,7 @@
     .pop .hdr{ padding:11px 15px; border-radius:8px 8px 0 0; }
     .pop .hdr.within{ background:linear-gradient(135deg,#ff6b4a,#c0392b); }
     .pop .hdr.connected{ background:linear-gradient(135deg,#4ad8ff,#2b7fa3); }
-    .pop .hdr.neutral{ background:linear-gradient(135deg,#7aa0ff,#4a5fa3); }
+    .pop .hdr.neutral{ background:linear-gradient(135deg,#6b8e23,#465e16); }
     .pop .hdr .name{ font-size:1.1rem; font-weight:700; color:#fff; }
     .pop .hdr .date{ font-size:0.72rem; color:rgba(255,255,255,0.85); margin-top:3px; letter-spacing:0.08em; text-transform:uppercase; }
     .pop .body{ padding:12px 15px; }
@@ -48,21 +45,22 @@
 </head>
 <body>
   <div class="title-card">
-    <!-- EDIT ZONE: change this heading to your project title -->
     <h1>Perfect Harmony, Imperfect History: The Establishment of Marine Corps Base Camp Lejeune</h1>
-    <p>How a Marine Corps installation on the eastern seaboard rearranged North Carolina’s New River basin and turned the regional industry on its head.</p>
+    <p>How the 1941 federal acquisition of Onslow County’s New River basin dismantled local coastal communities, displaced hundreds of families, and redrew the region’s racial and social geography.</p>
   </div>
   <div class="legend">
     <div class="row"><span class="dot within"></span>Within</div>
     <div class="row"><span class="dot connected"></span>Connected</div>
     <div class="row"><span class="flow"></span>Connection</div>
+    <div class="row"><span class="route"></span>Route</div>
     <div class="row"><span class="poly"></span>Region</div>
   </div>
   <div id="map"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="timeslider.js"></script>
   <script>
-    const map = L.map("map").setView([20,20],3);
+    const map = L.map("map").setView([34.68, -77.35], 11);
 
     // Free dark basemap from Esri (no API key). Do not change this.
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{
@@ -87,9 +85,6 @@
     }
 
     const pointsLayer=L.layerGroup(), flowLayer=L.layerGroup(), linesLayer=L.layerGroup(), polyLayer=L.layerGroup();
-    const allBounds=[];
-    function remember(l){ if(l.getBounds&&l.getBounds().isValid()) allBounds.push(l.getBounds()); }
-    function fit(){ if(!allBounds.length) return; let b=allBounds[0]; for(let i=1;i<allBounds.length;i++) b=b.extend(allBounds[i]); map.fitBounds(b,{padding:[70,70]}); }
 
     function curve(a,b){
       const offset=Math.hypot(b[0]-a[0],b[1]-a[1])*0.15;
@@ -105,7 +100,6 @@
         pointToLayer:function(f,latlng){
           const p=f.properties||{}, c=cat(p);
           const isWithin=(c==="within");
-          // colour: within = orange, connected = cyan, no type = soft blue (still looks fine)
           const color = isWithin?"#ff6b4a" : (c==="connected"?"#4ad8ff":"#8aa6e0");
           if(clean(p.Description).toUpperCase().indexOf("MAIN")>-1) mainLatLng=latlng;
           if(c==="connected") connected.push(latlng);
@@ -117,20 +111,23 @@
           if(nm) layer.bindTooltip(nm,{permanent:true,direction:"right",className:"place-label",offset:[8,0]});
         }
       });
-      gj.addTo(pointsLayer); remember(gj);
+      gj.addTo(pointsLayer);
       if(!mainLatLng && gj.getLayers().length && gj.getLayers()[0].getLatLng) mainLatLng=gj.getLayers()[0].getLatLng();
       if(mainLatLng){ connected.forEach(function(ll){ L.polyline(curve([mainLatLng.lat,mainLatLng.lng],[ll.lat,ll.lng]),{color:"#ffd36b",weight:2,opacity:0.7,className:"flow-line"}).addTo(flowLayer); }); }
-      fit();
     }).catch(e=>console.warn("points:",e));
 
     fetch("lines.geojson").then(r=>r.json()).then(function(data){
-      const gj=L.geoJSON(data,{style:{color:"#9b7bff",weight:2.5,opacity:0.85,dashArray:"7 7"},onEachFeature:function(f,l){l.bindPopup(popupHtml(f.properties||{}));}});
-      gj.addTo(linesLayer); remember(gj); fit();
+      const gj=L.geoJSON(data,{style:{color:"#d982b5",weight:2.5,opacity:0.85,dashArray:"7 7"},onEachFeature:function(f,l){l.bindPopup(popupHtml(f.properties||{}));}});
+      gj.addTo(linesLayer);
     }).catch(e=>console.warn("lines:",e));
 
+    // Note: change "polygons.geojson" to "polygon.geojson" if your file is singular
     fetch("polygons.geojson").then(r=>r.json()).then(function(data){
-      const gj=L.geoJSON(data,{style:{color:"#7aa0ff",weight:1.5,fillColor:"#7aa0ff",fillOpacity:0.12},onEachFeature:function(f,l){l.bindPopup(popupHtml(f.properties||{}));}});
-      gj.addTo(polyLayer); remember(gj); fit();
+      const gj=L.geoJSON(data,{style:{color:"#8fb339",weight:1.8,fillColor:"#6b8e23",fillOpacity:0.22},onEachFeature:function(f,l){l.bindPopup(popupHtml(f.properties||{}));}});
+      gj.addTo(polyLayer);
+      if(gj.getBounds && gj.getBounds().isValid()){
+        map.fitBounds(gj.getBounds(),{padding:[60,60]});
+      }
     }).catch(e=>console.warn("polygons:",e));
 
     flowLayer.addTo(map); polyLayer.addTo(map); linesLayer.addTo(map); pointsLayer.addTo(map);
