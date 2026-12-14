@@ -16,7 +16,7 @@
   if (window.__timesliderLoaded) { return; }   // if the line was added twice, only use it once
   window.__timesliderLoaded = true;
 
-  var FLOOR_YEAR = 1915; // Earliest year shown on the slider; pre-1915 features start already visible
+  var FLOOR_YEAR = 1930; // Earliest year shown on the slider; pre-1930 features start already visible
 
   function yearOf(v) {
     var m = String(v === null || v === undefined ? "" : v).match(/(1[6-9]\d\d|20\d\d)/);
